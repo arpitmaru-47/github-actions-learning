@@ -7,7 +7,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permission:
+permissions:
   contents: read
 
 concurrency:
@@ -52,11 +52,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-summary:
-  name: CI Summary 
-  needs: test 
-  runs-on: ubuntu-latest
+  summary:
+    name: CI Summary 
+    needs: test 
+    runs-on: ubuntu-latest
 
-  steps:
-    - name: Success Message
-      run: echo "All Python matrix tests passed"
+    steps:
+      - name: Success Message
+        run: echo "All Python matrix tests passed"
