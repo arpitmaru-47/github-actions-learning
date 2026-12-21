@@ -1,0 +1,62 @@
+name: Advanced GitHub Actions CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permission:
+  contents: read
+
+concurrency:
+  group: advanced-ci-${{ github.ref }}
+  cancel-in-progress: true 
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt 
+
+      - name: Run Tests 
+        run: |
+          mkdir -p reports
+          pytest -v --junitxml=reports/results.xml
+
+      - name: Upload Test Report 
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-python-${{ matrix.python-version }}
+          path: reports/results.xml 
+          if-no-files-found: ignore
+          retention-days: 7
+
+summary:
+  name: CI Summary 
+  needs: test 
+  runs-on: ubuntu-latest
+
+  steps:
+    - name: Success Message
+      run: echo "All Python matrix tests passed"
